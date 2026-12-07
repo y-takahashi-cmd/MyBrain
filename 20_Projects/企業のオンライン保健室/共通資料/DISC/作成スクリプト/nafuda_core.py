@@ -88,6 +88,32 @@ def _meter(sl, x, y, w, label, left, right, pos, note, bar, dot):
     _text(sl, x, by + 0.48, w, 0.3, note, size=6, bold=True, color=NAVY)
 
 
+# 心のテンポ（2026-12-07追加）：プロファイリング4ページ「Tempo of life / world of thought / あなたの心のテンポや行動のリズム」
+# PEOPLE の9番目に (Tempo of life, world of thought, 心のテンポの言葉) を入れるとメーター3本の形になる。例 (4.2, "過去型", "ワンテンポゆっくり")
+TEMPO_POS = {"じっくり・ゆっくり・静か": 0.1, "ワンテンポゆっくり": 0.2, "少しゆっくり": 0.3, "普通（標準・基準）": 0.4,
+             "標準・基準": 0.4, "早くも遅くもできる": 0.45, "１にも９にもなれる": 0.45, "少しせかせか": 0.5, "ワンテンポ早い": 0.6,
+             "せっかち・イライラ": 0.7, "なんでも早い": 0.8, "超せっかち・周りが遅く感じる": 0.92}
+TEMPO_SHORT = {"普通（標準・基準）": "標準のテンポ", "標準・基準": "標準のテンポ", "じっくり・ゆっくり・静か": "じっくり・静か",
+               "超せっかち・周りが遅く感じる": "超せっかち", "１にも９にもなれる": "早くも遅くもできる"}
+WORLD = {"精神世界型": ("精神世界型", "心や意味を大事に考える"), "過去型": ("過去型", "経験を土台に考える"),
+         "現在型": ("現在型", "今に集中して考える"), "未来型": ("未来型", "先を見通して考える"),
+         "直感力・感性型": ("直感型", "感性で考える"), "直感型": ("直感型", "感性で考える"),
+         "創造型": ("創造型", "生み出す発想で考える")}
+
+
+def _meter3(sl, x, y, w, label, left, right, pos, note, bar, dot):
+    """メーターを3本並べる時の詰めた版"""
+    _text(sl, x, y, w, 0.28, label, size=5.8, bold=True, color=GRAY)
+    by = y + 0.34
+    _box(sl, x, by, w, 0.13, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    _box(sl, x, by, max(w * pos, 0.13), 0.13, fill=bar, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    d = 0.27
+    _box(sl, x + w * pos - d / 2, by - 0.07, d, d, fill=dot, line=WHITE, shape=MSO_SHAPE.OVAL, lw=1)
+    _text(sl, x, by + 0.17, w / 2, 0.22, left, size=5, color=GRAY)
+    _text(sl, x + w / 2, by + 0.17, w / 2, 0.22, right, size=5, color=GRAY, align=PP_ALIGN.RIGHT)
+    _text(sl, x, by + 0.39, w, 0.26, note, size=5.8, bold=True, color=NAVY)
+
+
 def act_pos(v):
     # プロファイリングの区分（0/200M/300M/500M/900M/8,700M）を目盛りにならべる
     pts = [(0, 0), (200e6, 0.2), (300e6, 0.35), (500e6, 0.55), (900e6, 0.75), (8.7e9, 1.0)]
@@ -118,7 +144,8 @@ def tp_note(t):
 
 
 def _front(prs, person, my, header="企業のオンライン保健室　はたらくトリセツ"):
-    name, pc, pc_desc, engine, act, tp, hitokoto, lucky = person
+    name, pc, pc_desc, engine, act, tp, hitokoto, lucky = person[:8]
+    tempo = person[8] if len(person) > 8 else None
     band, ink, dark = COLORS[pc]
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _box(s, 0, 0, 9.1, 5.5, fill=WHITE)
@@ -146,18 +173,30 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
 
     bar = dark if pc == "白" else band
     mx, mw = 3.85, 4.9
-    _meter(s, mx, 1.65, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く",
-           act_pos(act), act_note(act), bar, dark)
-    _meter(s, mx, 2.9, mw, f"伝わり方（シンキングパターン {tp}）", "気持ち・感動", "理屈・データ",
-           (tp - 11) / 88, tp_note(tp), bar, dark)
+    if tempo:
+        tl, world, tlabel = tempo
+        wname, wphrase = WORLD.get(world, (world, ""))
+        _meter3(s, mx, 1.6, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く",
+                act_pos(act), act_note(act), bar, dark)
+        _meter3(s, mx, 2.6, mw, f"伝わり方（シンキングパターン {tp}）", "気持ち・感動", "理屈・データ",
+                (tp - 11) / 88, tp_note(tp), bar, dark)
+        _meter3(s, mx, 3.62, mw, f"心のテンポ（{tl}・{wname}）", "ゆっくり・じっくり", "せかせか・早い",
+                TEMPO_POS.get(tlabel, 0.45), f"{wname}：{wphrase}・{TEMPO_SHORT.get(tlabel, tlabel)}", bar, dark)
+        hy, hh, hs = 4.62, 0.75, 6.5
+    else:
+        _meter(s, mx, 1.65, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く",
+               act_pos(act), act_note(act), bar, dark)
+        _meter(s, mx, 2.9, mw, f"伝わり方（シンキングパターン {tp}）", "気持ち・感動", "理屈・データ",
+               (tp - 11) / 88, tp_note(tp), bar, dark)
+        hy, hh, hs = 4.2, 0.95, 7
 
-    _box(s, 0.35, 4.2, 8.4, 0.95, fill=RGBColor(0xF4, 0xF4, 0xF4), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    _text(s, 0.55, 4.25, 1.6, 0.85, "わたしへの\nひとこと", size=5.5, bold=True, color=dark)
-    _text(s, 2.0, 4.25, 5.6, 0.85, hitokoto, size=7, bold=True, color=NAVY)
-    _text(s, 7.5, 4.3, 1.15, 0.75, f"Lucky\n{lucky}", size=6.5, bold=True, color=dark, align=PP_ALIGN.CENTER)
+    _box(s, 0.35, hy, 8.4, hh, fill=RGBColor(0xF4, 0xF4, 0xF4), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    _text(s, 0.55, hy + 0.03, 1.6, hh - 0.08, "わたしへの\nひとこと", size=5.5, bold=True, color=dark)
+    _text(s, 2.0, hy + 0.03, 5.6, hh - 0.08, hitokoto, size=hs, bold=True, color=NAVY)
+    _text(s, 7.5, hy + 0.06, 1.15, hh - 0.14, f"Lucky\n{lucky}", size=6.5, bold=True, color=dark, align=PP_ALIGN.CENTER)
 
 
-def _back(prs, back_title="トリセツ名札の見方"):
+def _back(prs, back_title="トリセツ名札の見方", with_tempo=False):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _box(s, 0, 0, 9.1, 5.5, fill=WHITE)
     _box(s, 0, 0, 9.1, 0.6, fill=NAVY)
@@ -175,7 +214,7 @@ def _back(prs, back_title="トリセツ名札の見方"):
         _text(s, 0.35, y, 1.7, 0.45, name + "人", size=6.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
         _text(s, 2.2, y, 6.6, 0.45, desc[name], size=6, color=NAVY)
     _text(s, 0.35, 3.35, 8.4, 0.35, "上の帯の色＝パワーカラー（外から見える印象）／心のエンジン＝潜在意識", size=5.5, color=GRAY)
-    _text(s, 0.35, 3.7, 8.4, 0.35, "メーター＝動き出し方・伝わり方。真ん中が正解ではなく、どの位置もその人の持ち味です", size=5.5, color=GRAY)
+    _text(s, 0.35, 3.7, 8.4, 0.35, ("メーター＝動き出し方・伝わり方・心のテンポ。" if with_tempo else "メーター＝動き出し方・伝わり方。") + "真ん中が正解ではなく、どの位置もその人の持ち味です", size=5.5, color=GRAY)
     _box(s, 0.35, 4.2, 8.4, 0.95, fill=RGBColor(0xEA, 0xF2, 0xFA), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
     _text(s, 0.55, 4.25, 8.0, 0.85, "これは評価ではありません。関わり方のヒントです。\n「この人にはどう伝えるといいかな？」と思った時に見てください。", size=6.5, bold=True, color=NAVY)
 
@@ -186,6 +225,6 @@ def build(out, people, kikinou, header="企業のオンライン保健室　は�
     prs.slide_height = Cm(5.5)
     for person in people:
         _front(prs, person, kikinou.get(person[0]), header)
-    _back(prs, back_title)
+    _back(prs, back_title, with_tempo=any(len(p) > 8 for p in people))
     prs.save(out)
     return out
