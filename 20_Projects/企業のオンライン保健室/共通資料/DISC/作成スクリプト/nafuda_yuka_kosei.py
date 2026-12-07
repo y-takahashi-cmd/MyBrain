@@ -67,16 +67,16 @@ def text(sl, x, y, w, h, t, size=7, bold=False, color=NAVY, align=PP_ALIGN.LEFT,
 
 
 def meter(sl, x, y, w, label, left, right, pos, note):
-    """pos: 0.0〜1.0 の位置に●"""
-    text(sl, x, y, w, 0.35, label, size=6, bold=True, color=GRAY)
-    by = y + 0.42
-    box(sl, x, by, w, 0.14, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box(sl, x, by, max(w * pos, 0.14), 0.14, fill=POWER, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    d = 0.3
-    box(sl, x + w * pos - d / 2, by - 0.08, d, d, fill=POWER_DARK, line=WHITE, shape=MSO_SHAPE.OVAL, lw=1)
-    text(sl, x, by + 0.2, w / 2, 0.3, left, size=5.5, color=GRAY)
-    text(sl, x + w / 2, by + 0.2, w / 2, 0.3, right, size=5.5, color=GRAY, align=PP_ALIGN.RIGHT)
-    text(sl, x, by + 0.48, w, 0.3, note, size=6, bold=True, color=NAVY)
+    """pos: 0.0〜1.0 の位置に●（3本並べるため詰めた版・2026-12-07）"""
+    text(sl, x, y, w, 0.28, label, size=5.8, bold=True, color=GRAY)
+    by = y + 0.34
+    box(sl, x, by, w, 0.13, fill=LIGHT, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    box(sl, x, by, max(w * pos, 0.13), 0.13, fill=POWER, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    d = 0.27
+    box(sl, x + w * pos - d / 2, by - 0.07, d, d, fill=POWER_DARK, line=WHITE, shape=MSO_SHAPE.OVAL, lw=1)
+    text(sl, x, by + 0.17, w / 2, 0.22, left, size=5, color=GRAY)
+    text(sl, x + w / 2, by + 0.17, w / 2, 0.22, right, size=5, color=GRAY, align=PP_ALIGN.RIGHT)
+    text(sl, x, by + 0.39, w, 0.26, note, size=5.8, bold=True, color=NAVY)
 
 
 # ================= 表面 =================
@@ -107,14 +107,16 @@ for r_, c_, name, col in TYPES:
 
 # 右：メーター
 mx, mw = 3.85, 4.9
-meter(s, mx, 1.65, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く", 0.04, "思考型：納得するまで集めてから動く")
-meter(s, mx, 2.9, mw, "伝わり方（シンキングパターン 21）", "気持ち・感動", "理屈・データ", (21 - 11) / 88, "フィーリング：気持ちで受け取る")
+meter(s, mx, 1.6, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く", 0.04, "思考型：納得するまで集めてから動く")
+meter(s, mx, 2.6, mw, "伝わり方（シンキングパターン 21）", "気持ち・感動", "理屈・データ", (21 - 11) / 88, "フィーリング：気持ちで受け取る")
+# 心のテンポ・リズム 4.1838（平均5.4）：整数4＝思考の時間軸「過去」、小数＝心のテンポ（ゆっくり側）。2026-12-07 由香さんの依頼で追加
+meter(s, mx, 3.62, mw, "心のテンポ（4.2・過去型）", "ゆっくり・じっくり", "せかせか・早い", 0.2, "過去型：経験を土台に考え、心はゆっくり動く")
 
 # 下：ひとこと
-box(s, 0.35, 4.2, 8.4, 0.95, fill=RGBColor(0xFF, 0xF6, 0xD6), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-text(s, 0.55, 4.25, 1.6, 0.85, "わたしへの\nひとこと", size=5.5, bold=True, color=POWER_DARK)
-text(s, 2.0, 4.25, 5.6, 0.85, "材料をたっぷりちょうだい。\n心が決まったら、先頭で走ります！", size=7, bold=True, color=NAVY)
-text(s, 7.5, 4.3, 1.15, 0.75, "Lucky\n3", size=6.5, bold=True, color=POWER_DARK, align=PP_ALIGN.CENTER)
+box(s, 0.35, 4.62, 8.4, 0.75, fill=RGBColor(0xFF, 0xF6, 0xD6), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+text(s, 0.55, 4.65, 1.6, 0.7, "わたしへの\nひとこと", size=5.5, bold=True, color=POWER_DARK)
+text(s, 2.0, 4.65, 5.6, 0.7, "材料をたっぷりちょうだい。\n心が決まったら、先頭で走ります！", size=6.5, bold=True, color=NAVY)
+text(s, 7.5, 4.67, 1.15, 0.65, "Lucky\n3", size=6.5, bold=True, color=POWER_DARK, align=PP_ALIGN.CENTER)
 
 # ================= 裏面（見方） =================
 s = prs.slides.add_slide(blank)
@@ -134,7 +136,7 @@ for i, (r_, c_, name, col) in enumerate(TYPES):
     text(s, 0.35, y, 1.7, 0.45, name + "人", size=6.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
     text(s, 2.2, y, 6.6, 0.45, desc[name], size=6, color=NAVY)
 text(s, 0.35, 3.35, 8.4, 0.35, "上の帯の色＝パワーカラー（外から見える印象）／心のエンジン＝潜在意識", size=5.5, color=GRAY)
-text(s, 0.35, 3.7, 8.4, 0.35, "メーター＝動き出し方・伝わり方。真ん中が正解ではなく、どの位置もその人の持ち味です", size=5.5, color=GRAY)
+text(s, 0.35, 3.7, 8.4, 0.35, "メーター＝動き出し方・伝わり方・心のテンポ。真ん中が正解ではなく、どの位置もその人の持ち味です", size=5.5, color=GRAY)
 box(s, 0.35, 4.2, 8.4, 0.95, fill=RGBColor(0xEA, 0xF2, 0xFA), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
 text(s, 0.55, 4.25, 8.0, 0.85, "これは評価ではありません。関わり方のヒントです。\n「この人にはどう伝えるといいかな？」と思った時に見てください。", size=6.5, bold=True, color=NAVY)
 
