@@ -1,12 +1,21 @@
-# BNI自己紹介2：ストレスチェックアプリでできること（全部）BNI背景版
+# ストレスチェック ご案内ブック（目次から各ページへ飛べる）
+#   py build.py bni   → BNI背景版（BNI_REALIZE）
+#   py build.py plain → 通常版（ストレスチェック/営業資料）
+import sys
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
-BG = r"C:\Users\y-takahashi\MyBrain\20_Projects\BNI_REALIZE\BNI背景_基本.png"
-OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\BNI_REALIZE\BNI自己紹介2_ストレスチェックアプリでできること_髙橋由香_v0.3.pptx"
+MODE = sys.argv[1] if len(sys.argv) > 1 else "bni"
+if MODE == "bni":
+    BG = r"C:\Users\y-takahashi\MyBrain\20_Projects\BNI_REALIZE\BNI背景_基本.png"
+    OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\BNI_REALIZE\BNI自己紹介2_ストレスチェック_ご案内ブック_髙橋由香_v0.4.pptx"
+else:
+    BG = None
+    OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\ストレスチェック\営業資料\ストレスチェック_ご案内ブック_目次つき_v0.1.pptx"
+CARD_IMG = r"C:\Users\y-takahashi\MyBrain\20_Projects\BNI_REALIZE\髙橋由香_組織力UP個性伸ばし方カード_おもて.png"
 
 RED = RGBColor(0xCF, 0x20, 0x30)
 GRAY = RGBColor(0x66, 0x66, 0x66)
@@ -74,10 +83,28 @@ def label(slide, x, y, w, h, t, size=13):
     return s
 
 
+PAGES = []  # (title, slide)
+
+
+def background(s):
+    if BG:
+        s.shapes.add_picture(BG, 0, 0, prs.slide_width, prs.slide_height)
+    else:
+        box(s, 0, 7.38, 13.333, 0.12, RED)
+
+
 def base(title, sub):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    s.shapes.add_picture(BG, 0, 0, prs.slide_width, prs.slide_height)
-    text(s, 0.6, 0.3, 12.1, 0.6, title, size=26, color=RED, bold=True)
+    background(s)
+    text(s, 0.6, 0.3, 10.9, 0.6, title, size=26 if len(title) < 30 else 22, color=RED, bold=True)
+    b = box(s, 11.75, 0.38, 0.98, 0.42, WHITE, line=RED)
+    tf = b.text_frame
+    tf.margin_left = tf.margin_right = Inches(0.02)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    r = p.add_run(); r.text = "≡ 目次"; r.font.name = FONT; r.font.size = Pt(12); r.font.bold = True; r.font.color.rgb = RED
+    b.click_action.target_slide = MENU
+    PAGES.append((title, s))
     ln = s.shapes.add_connector(1, Inches(0.6), Inches(0.98), Inches(12.73), Inches(0.98))
     ln.line.color.rgb = RED
     ln.line.width = Pt(1.5)
@@ -85,6 +112,9 @@ def base(title, sub):
     text(s, 2.2, 7.0, 8.8, 0.3, FOOT, size=10, color=GRAY, align=PP_ALIGN.CENTER)
     return s
 
+
+# ---------- 目次（中身は最後に入れる） ----------
+MENU = prs.slides.add_slide(prs.slide_layouts[6])
 
 # ---------- 1枚目：できること全部 ----------
 s = base("ストレスチェックアプリでできること（全部）",
@@ -458,6 +488,116 @@ text(s, 0.8, 5.4, 11.8, 1.0, [
     "ご紹介のお願い：「ストレスチェック、やってるけど活かせていない」「若い人がすぐ辞める」",
     "「休みがちな社員がいる」という社長がいたら、お試し体験からつないでください。",
 ], size=14, bold=True, color=RED, spacing=1.2, anchor=MSO_ANCHOR.MIDDLE)
+
+# ---------- 心身バランスチェック ----------
+s = base("心身バランスチェック（ホルモン・栄養も見る問診票）",
+         "ストレスだけでは見えない「体が出しているサイン」を、予防医学の考え方で見ます。")
+four_cards(s, [
+    ("見るもの（9つの分野）", [
+        "心の状態",
+        "ホルモン（副腎・甲状腺・女性ホルモン）",
+        "胃腸・代謝・栄養",
+        "体にたまる負担（毒素・感染など）",
+        "分野ごとに点数で見えるので、どこが弱っているかが分かる",
+    ]),
+    ("受け方", [
+        "スマホで回答",
+        "はじめに同意の画面がある",
+        "回答を見るのは保健室（実施者）だけ",
+        "会社には個人の結果を出さない",
+    ]),
+    ("受けたあと", [
+        "看護師が読みとき、面談で本人と一緒に確かめる",
+        "病気の診断はしない。必要なときは医療につなぐ",
+        "つらい気持ちの答えがあったときは、保健室にすぐ知らせが届き、本人には相談先を案内（会社へ自動では伝えない）",
+    ]),
+    ("ストレスチェックと組み合わせる", [
+        "プレミアムプランでは、年2回目をこのチェックにできる",
+        "半年ごとに、ストレスチェックと交互に行うこともできる",
+        "心（ストレス）と体（ホルモン・栄養）の両方から見られる",
+    ]),
+], size=14)
+
+# ---------- プロファイリング ----------
+s = base("プロファイリング：組織力UP 個性伸ばし方カード",
+         "生まれ持った性質を1枚で見える形に。社員を「評価」ではなく「生かし方」で見るためのカードです。")
+card(s, 0.6, 1.55, 5.6, 5.0, "カードで分かること・使い方", [
+    "ライフプロファイリングで、生まれ持った性質を読む",
+    "パワーカラー・心のエンジン・利き脳（4つのタイプ）・動き出し方・伝わり方・心のテンポを1枚に",
+    "社員全員分を作れる",
+    "上司が「この人にはこう伝えると届く」と分かる",
+    "配置・チームづくり・採用の話し合いに",
+    "面談で、本人の強みを返す材料に",
+    "評価や人事の判断には使いません",
+], size=14)
+pic_w = 6.4
+s.shapes.add_picture(CARD_IMG, Inches(6.35), Inches(1.75), width=Inches(pic_w))
+text(s, 6.35, 1.75 + pic_w * 1088 / 1800 + 0.08, pic_w, 0.35, "見本：髙橋由香のカード（おもて）",
+     size=11, color=GRAY, align=PP_ALIGN.CENTER)
+
+# ---------- ご案内リンク集 ----------
+s = base("ご案内リンク集",
+         "その場でお見せできるページです。文字を押すと開きます（スライドショーのとき）。")
+links = [
+    ("企業のオンライン保健室 ホームページ", "https://kokorocare.business/"),
+    ("ストレスチェックの紹介ページ", "https://st.kokorocare.business/"),
+    ("料金プランナー（人数とプランで年間費用がその場で出る）", "https://sc.kokorocare.business/planner"),
+    ("仮申込み・お問い合わせ", "https://apply.kokorocare.business/apply"),
+    ("お試し体験版（ご紹介いただいた方に直接ご案内）", None),
+]
+for i, (name, url) in enumerate(links):
+    y = 1.6 + i * 0.85
+    b = box(s, 0.6, y, 12.13, 0.72, LIGHT, line=RGBColor(0xDD, 0xDD, 0xDD))
+    text(s, 0.8, y + 0.04, 6.4, 0.64, name, size=15, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    tb = text(s, 7.2, y + 0.04, 5.4, 0.64, url or "（URL確認中）", size=14,
+              color=RED if url else GRAY, anchor=MSO_ANCHOR.MIDDLE)
+    if url:
+        tb.text_frame.paragraphs[0].runs[0].hyperlink.address = url
+text(s, 0.6, 5.95, 12.1, 0.5, "お問い合わせ：企業のオンライン保健室　髙橋 由香　TEL 042-306-6630　／　info@kokorocare.business",
+     size=13, color=DARK, bold=True)
+
+# ---------- 目次の中身 ----------
+background(MENU)
+text(MENU, 0.6, 0.3, 12.1, 0.6, "ご案内ブック 目次｜ストレスチェックと企業のオンライン保健室", size=24, color=RED, bold=True)
+ln = MENU.shapes.add_connector(1, Inches(0.6), Inches(0.98), Inches(12.73), Inches(0.98))
+ln.line.color.rgb = RED
+ln.line.width = Pt(1.5)
+text(MENU, 0.6, 1.05, 12.1, 0.4, "見たいページを押すと、そのページへ飛びます。どのページも右上の「≡ 目次」でここに戻れます。",
+     size=13, color=GRAY, bold=True)
+text(MENU, 2.2, 7.0, 8.8, 0.3, FOOT, size=10, color=GRAY, align=PP_ALIGN.CENTER)
+
+
+def find(prefix):
+    for t, sl in PAGES:
+        if t.startswith(prefix):
+            return sl
+    raise KeyError(prefix)
+
+
+groups = [
+    ("まず全体", [("できること全部", "ストレスチェックアプリでできること")]),
+    ("流れで見る", [("① 受ける前", "① 受ける前"), ("準備の台帳 20章", "実施準備"), ("② 実施中", "② 実施中"),
+                ("毎週・毎月のチェック", "年1回だけじゃない"), ("③ 受けたあと", "③ 受けたあと")]),
+    ("一緒に使える", [("心身バランスチェック", "心身バランスチェック"), ("プロファイリング", "プロファイリング"),
+                  ("社員教育", "社員教育")]),
+    ("安心・お金", [("会社に届く・届かない", "会社に届くもの"), ("プランと料金", "3つのプラン")]),
+    ("次の一歩", [("お試し体験", "まずは体験"), ("ご案内リンク集", "ご案内リンク集")]),
+]
+bw, bg_, rh, rg = 1.98, 0.07, 0.85, 0.15
+for gi, (gname, items) in enumerate(groups):
+    y = 1.6 + gi * (rh + rg)
+    g = box(MENU, 0.6, y, 1.7, rh, GRAY)
+    tf = g.text_frame; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    r = p.add_run(); r.text = gname; r.font.name = FONT; r.font.size = Pt(14); r.font.bold = True; r.font.color.rgb = WHITE
+    for bi, (lab, prefix) in enumerate(items):
+        x = 2.4 + bi * (bw + bg_)
+        btn = box(MENU, x, y, bw, rh, RED)
+        tf = btn.text_frame; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.margin_left = tf.margin_right = Inches(0.05)
+        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+        r = p.add_run(); r.text = lab; r.font.name = FONT; r.font.size = Pt(13); r.font.bold = True; r.font.color.rgb = WHITE
+        btn.click_action.target_slide = find(prefix)
 
 prs.save(OUT)
 print(OUT)
