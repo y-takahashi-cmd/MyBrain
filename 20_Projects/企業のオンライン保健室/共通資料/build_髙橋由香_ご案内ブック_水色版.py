@@ -7,7 +7,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 
-OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\企業のオンライン保健室\共通資料\髙橋由香_ご案内ブック_v0.3.pptx"
+OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\企業のオンライン保健室\共通資料\髙橋由香_ご案内ブック_v0.4.pptx"
 if len(sys.argv) > 1:
     OUT = sys.argv[1]
 IL = r"C:\Users\y-takahashi\MyBrain\20_Projects\企業のオンライン保健室\共通資料\社長向け1枚_イラスト\img{}.png"
@@ -633,8 +633,21 @@ menu("sch", "自分でもやりたい方へ｜目次", "見たいページを押
     ("その他", GT, [("髙橋由香\nについて", "me"), ("リンク集・\nお問い合わせ", "links")]),
 ])
 
+import copy
+HY = "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor"
 for o, key in LINKS:
     o.click_action.target_slide = PAGES[key]
+    # 文字にも同じ飛び先を付ける（編集画面でも Ctrl＋クリックで飛べる・文字色はそのまま）
+    src = o._element.find(".//" + qn("p:cNvPr")).find(qn("a:hlinkClick"))
+    for p_ in o.text_frame.paragraphs:
+        for r in p_.runs:
+            rPr = r._r.get_or_add_rPr()
+            h = copy.deepcopy(src)
+            ext = h.makeelement(qn("a:extLst"), {})
+            e = ext.makeelement(qn("a:ext"), {"uri": "{A12FA001-AC4F-418D-AE19-62706E023703}"})
+            c = e.makeelement("{%s}hlinkClr" % HY, {"val": "tx"}, nsmap={"ahyp": HY})
+            e.append(c); ext.append(e); h.append(ext)
+            rPr.append(h)
 
 prs.save(OUT)
 print(OUT, len(prs.slides))
