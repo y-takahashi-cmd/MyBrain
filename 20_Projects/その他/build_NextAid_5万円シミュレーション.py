@@ -7,7 +7,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
-OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\その他\NextAid_毎月5万円シミュレーション_ざっくり版_v0.1.pptx"
+OUT = r"C:\Users\y-takahashi\MyBrain\20_Projects\その他\NextAid_毎月5万円シミュレーション_ざっくり版_v0.2.pptx"
 if len(sys.argv) > 1:
     OUT = sys.argv[1]
 
@@ -248,18 +248,57 @@ goal_line(s, 6.6, 12.8, base)
 tx(s, 9.0, 1.55, 3.9, 0.6, "合計 約50,500円", size=22, color=NAVY, bold=True)
 
 # ---------------------------------------------------------------- 7 掘り方の例
-s = new_slide("6人の場合「どこまで掘るか」の例", "目安：4段目までに、左右15人ずつ（自分を除いて30人）", 7)
-rows = [("1段目", 6, "自分が紹介", NAVY), ("2段目", 12, "6人がそれぞれ2人ずつ", BLUE), ("3段目", 12, "12人がそれぞれ1人ずつ", TEAL)]
-for i, (lv, n, note, col) in enumerate(rows):
-    y = 1.65 + i * 1.15
-    sh(s, 0.6, y, 1.4, 1.0, col, lines=lv, size=18, color=WHITE, bold=True)
+s = new_slide("6人の場合「どこまで掘るか」　同じ30人でも並べ方は2通り", None, 7)
+circle(s, 0.6, 1.13, 0.28, NAVY)
+tx(s, 0.92, 1.05, 3.0, 0.45, "＝自分の直紹介 6人", size=15, color=TXT, anchor=MID)
+circle(s, 3.7, 1.13, 0.28, BLUE)
+tx(s, 4.02, 1.05, 5.5, 0.45, "＝その人たちが紹介した 24人", size=15, color=TXT, anchor=MID)
+# 左：ユニレベル（ベーシック用）
+sh(s, 0.5, 1.6, 5.9, 0.55, BLUE, lines="ユニレベルの並べ方（ベーシックボーナス）", size=15, color=WHITE, bold=True)
+urows = [("1段目", 6, NAVY, "6人（直紹介は全員ここ）"), ("2段目", 12, BLUE, "12人（6人が2人ずつ）"),
+         ("3段目", 12, BLUE, "12人（12人が1人ずつ）")]
+for i, (lv, n, col, note) in enumerate(urows):
+    y = 2.35 + i * 0.95
+    sh(s, 0.5, y, 0.95, 0.75, PALE, lines=lv, size=13, color=NAVY, bold=True)
     for k in range(n):
-        circle(s, 2.2 + k * 0.52, y + 0.27, 0.45, col)
-    tx(s, 8.6, y + 0.1, 4.4, 0.9, [(f"{n}人", 22, col, True), (note, 14, TXT, False)])
-y = 1.65 + 3 * 1.15
-sh(s, 0.6, y, 1.4, 1.0, GL, lines="4段目", size=18, color=GT, bold=True)
-tx(s, 2.2, y + 0.2, 6.2, 0.7, "ここまでは報酬が出る（5段目からは直紹介7人が条件）", size=14, color=GT)
-sh(s, 0.6, 6.15, 12.1, 0.7, PALE, lines="合計 30人 ＝ 左15人：右15人 → CA4", size=18, color=NAVY, bold=True)
+        circle(s, 1.6 + k * 0.4, y + 0.08, 0.32, col)
+    tx(s, 1.55, y + 0.42, 4.9, 0.35, note, size=12, color=TXT)
+y = 2.35 + 3 * 0.95
+sh(s, 0.5, y, 0.95, 0.75, GL, lines="4段目", size=13, color=GT, bold=True)
+tx(s, 1.55, y + 0.05, 4.9, 0.7, ["ここまで報酬が出る", "（5段目からは直紹介7人が条件）"], size=12, color=GT)
+
+# 右：バイナリー（バイナリー用）
+X0, W = 6.9, 6.0
+sh(s, X0, 1.6, W, 0.55, TEAL, lines="バイナリーの並べ方（バイナリーボーナス）", size=15, color=WHITE, bold=True)
+sh(s, X0, 2.95, W / 2 - 0.03, 2.75, PINK, shape=MSO_SHAPE.RECTANGLE)
+sh(s, X0 + W / 2 + 0.03, 2.95, W / 2 - 0.03, 2.75, GREEN, shape=MSO_SHAPE.RECTANGLE)
+tx(s, X0 + 0.05, 2.97, 1.6, 0.35, "左 15人", size=13, color=NAVY, bold=True)
+tx(s, X0 + W - 1.65, 2.97, 1.6, 0.35, "右 15人", size=13, color=NAVY, bold=True, align=PP_ALIGN.RIGHT)
+LY = [2.25, 3.35, 4.1, 4.75, 5.3]  # 自分, 1〜4段目
+DOT = [0.5, 0.36, 0.32, 0.27, 0.24]
+pos = {}
+for lvl in range(5):
+    n = 2 ** lvl
+    for i in range(n):
+        cx = X0 + (i + 0.5) * W / n
+        pos[(lvl, i)] = cx
+        if lvl > 0:
+            pcx = pos[(lvl - 1, i // 2)]
+            line(s, pcx, LY[lvl - 1] + DOT[lvl - 1] / 2, cx, LY[lvl] + DOT[lvl] / 2, GT, 0.75)
+for lvl in range(5):
+    n = 2 ** lvl
+    for i in range(n):
+        d = DOT[lvl]
+        col = NAVY if lvl in (1, 2) else BLUE
+        if lvl == 0:
+            circle(s, pos[(0, 0)] - d / 2, LY[0], d, NAVY, "自分", size=11)
+        else:
+            circle(s, pos[(lvl, i)] - d / 2, LY[lvl], d, col)
+tx(s, X0, 5.72, W, 0.4, "1段目2人 → 2段目4人（ここまで直紹介6人）→ 3段目8人 → 4段目16人", size=12, color=TXT, align=CEN)
+
+sh(s, 0.5, 6.2, 12.4, 0.7, PALE,
+   lines="どちらも合計30人。バイナリーは左右の合計人数で決まるので、金額は同じ（左15人：右15人 → CA4）",
+   size=15, color=NAVY, bold=True)
 
 # ---------------------------------------------------------------- 8 比べる
 s = new_slide("2人と6人を並べると", "同じ「毎月の報酬」でも、届くかどうかが変わる", 8)
@@ -316,4 +355,6 @@ for i, (n, t, sub) in enumerate(need):
 
 prs.save(OUT)
 print("saved", OUT)
+
+
 
