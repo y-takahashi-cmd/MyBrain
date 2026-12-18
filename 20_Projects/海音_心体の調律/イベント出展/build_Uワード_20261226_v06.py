@@ -165,7 +165,7 @@ def hero(img, fy=0.5, band=6.6):
 
 # 1 表紙 -------------------------------------------------------------
 sl, top = hero("01_cover", fy=0.35)
-text(sl, 1.4, top + 0.6, 22, 1.0, "Uワード グローバルマルシェ　12/26", size=18, color=GOLD_L)
+text(sl, 1.4, top + 0.6, 22, 1.0, "Uワード グローバルオンラインマルシェ　12/26", size=18, color=GOLD_L)
 text(sl, 1.4, top + 1.5, 22, 2.6, "自己性質分析", size=60, font=HEAD, color=IVORY, anchor=MSO_ANCHOR.MIDDLE)
 text(sl, 1.4, top + 4.2, 22, 1.4, "あなたのビジネスの、次の扉を開ける。", size=28, font=HEAD, color=GOLD_L)
 id_badge(sl, W - 9.6, top + 0.9, True)
@@ -254,7 +254,7 @@ for i, (n, t) in enumerate([("1", "あなたを分析"), ("2", "画面で解説"
 # 11 商品① ------------------------------------------------------------
 sl = page(NAVY)
 id_badge(sl, W - 9.6, 0.8, True)
-text(sl, 1.4, 1.0, 22, 1.4, "グローバルマルシェ限定", size=26, color=GOLD_L, bold=True)
+text(sl, 1.4, 1.0, 22, 1.4, "グローバルオンラインマルシェ限定", size=26, color=GOLD_L, bold=True)
 text(sl, 1.4, 2.8, 30, 2.6, "自己性質分析（Zoom 60分）", size=46, font=HEAD, color=IVORY)
 box(sl, 1.4, 6.6, 21.0, 10.2, line=GOLD_L, lw=2)
 box(sl, 1.75, 6.95, 20.3, 9.5, line=GOLD_L, lw=0.75)
@@ -268,7 +268,7 @@ footer(sl, 1.4, True)
 # 12 商品② ------------------------------------------------------------
 sl = page(IVORY)
 id_badge(sl, W - 9.6, 0.8, False)
-text(sl, 1.4, 1.0, 22, 1.4, "グローバルマルシェ限定", size=26, color=GOLD, bold=True)
+text(sl, 1.4, 1.0, 22, 1.4, "グローバルオンラインマルシェ限定", size=26, color=GOLD, bold=True)
 text(sl, 1.4, 2.8, 31, 2.6, "個性伸ばし方カード（解説なし）", size=42, font=HEAD, color=INK)
 p = sl.shapes.add_picture(CARD_F, Cm(1.4), Cm(6.4), width=Cm(18.0))
 p.line.color.rgb = GOLD
