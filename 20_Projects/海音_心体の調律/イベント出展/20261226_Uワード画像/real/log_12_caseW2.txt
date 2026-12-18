@@ -336,3 +336,8 @@ If installation is not possible in this environment, tell the user which depende
 - `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
 - `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
 
+codex
+C:\Users\y-takahashi\.codex\generated_images\01a28872-2e3c-72b2-aa5f-8a1ae6f82508\exec-bd09573f-9955-49bf-8b68-8fc06f61b2cc.png
+tokens used
+11,998
+C:\Users\y-takahashi\.codex\generated_images\01a28872-2e3c-72b2-aa5f-8a1ae6f82508\exec-bd09573f-9955-49bf-8b68-8fc06f61b2cc.png
