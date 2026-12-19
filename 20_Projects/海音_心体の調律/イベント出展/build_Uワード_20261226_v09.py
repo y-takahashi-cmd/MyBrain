@@ -22,7 +22,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 BASE = r"C:\Users\y-takahashi\MyBrain\20_Projects\海音_心体の調律\イベント出展"
 IMG = os.path.join(BASE, "20261226_Uワード画像", "premium")
 OUT = os.path.join(BASE, "Uワード_グローバルマルシェ_20261226_スライド_v0.9.pptx")
-MD = os.path.join(BASE, "Uワード_グローバルマルシェ_20261226_発表原稿_v0.6.md")
+MD = os.path.join(BASE, "Uワード_グローバルマルシェ_20261226_発表原稿_v0.7.md")
 CARD_F = os.path.join(BASE, "見本カード_髙橋由香_マルシェ版_表.png")
 
 NAVY = RGBColor(0x16, 0x23, 0x3A)
