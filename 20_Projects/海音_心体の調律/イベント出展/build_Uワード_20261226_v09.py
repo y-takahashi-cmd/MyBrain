@@ -191,7 +191,7 @@ def hero(img, fy=0.5, band=6.6):
 
 
 # 1 表紙 -------------------------------------------------------------
-sl, top = hero("01_cover", fy=0.35)
+sl, top = hero("01_cover", fy=0.0)
 text(sl, 1.4, top + 0.6, 22, 1.0, "Uワード グローバルマルシェ　12/26", size=18, color=GOLD_L)
 text(sl, 1.4, top + 1.5, 22, 2.6, "自己性質分析", size=60, font=HEAD, color=IVORY, anchor=MSO_ANCHOR.MIDDLE)
 text(sl, 1.4, top + 4.2, 22, 1.4, "あなたのビジネスの、次の扉を開ける。", size=28, font=HEAD, color=GOLD_L)
