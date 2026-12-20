@@ -143,6 +143,19 @@ def tp_note(t):
     return "ロジカル：理屈・データで受け取る"
 
 
+def _act_num(sl, act):
+    """動き出し方の見出しにアクティビティレベルの数字を小さく足す（2026-12-20 標準化・orbで由香さんの依頼）"""
+    for sh in sl.shapes:
+        if sh.has_text_frame and sh.text_frame.text == "動き出し方（アクティビティレベル）":
+            r = sh.text_frame.paragraphs[0].runs[0]
+            r2 = sh.text_frame.paragraphs[0].add_run()
+            r2.text = f"  {act:,}"
+            r2.font.size = Pt(5)
+            r2.font.bold = True
+            r2.font.name = FONT
+            r2.font.color.rgb = r.font.color.rgb
+
+
 def _front(prs, person, my, header="企業のオンライン保健室　はたらくトリセツ"):
     name, pc, pc_desc, engine, act, tp, hitokoto, lucky = person[:8]
     tempo = person[8] if len(person) > 8 else None
@@ -178,6 +191,7 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
         wname, wphrase = WORLD.get(world, (world, ""))
         _meter3(s, mx, 1.6, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く",
                 act_pos(act), act_note(act), bar, dark)
+        _act_num(s, act)
         _meter3(s, mx, 2.6, mw, f"伝わり方（シンキングパターン {tp}）", "気持ち・感動", "理屈・データ",
                 (tp - 11) / 88, tp_note(tp), bar, dark)
         _meter3(s, mx, 3.62, mw, f"心のテンポ（{tl}・{wname}）", "ゆっくり・じっくり", "せかせか・早い",
@@ -186,6 +200,7 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
     else:
         _meter(s, mx, 1.65, mw, "動き出し方（アクティビティレベル）", "じっくり考えて", "まず体が動く",
                act_pos(act), act_note(act), bar, dark)
+        _act_num(s, act)
         _meter(s, mx, 2.9, mw, f"伝わり方（シンキングパターン {tp}）", "気持ち・感動", "理屈・データ",
                (tp - 11) / 88, tp_note(tp), bar, dark)
         hy, hh, hs = 4.2, 0.95, 7
@@ -228,3 +243,4 @@ def build(out, people, kikinou, header="企業のオンライン保健室　は�
     _back(prs, back_title, with_tempo=any(len(p) > 8 for p in people))
     prs.save(out)
     return out
+
