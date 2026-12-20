@@ -360,8 +360,8 @@ footer(sl, 1.4, True)
 sl = page(IVORY)
 id_badge(sl, W - 9.6, 0.8, False)
 text(sl, 1.4, 0.8, 22, 2.4, "お申込みは、2ステップ", size=42, font=HEAD, color=INK, anchor=MSO_ANCHOR.MIDDLE)
-for i, (n, t1, t2) in enumerate([("1", "店舗ページを開く", "海音（かのん）\n〜心体の調律〜"),
-                                 ("2", "「メニュー」から", "【グローバル限定】を選んで\nカートへ")]):
+for i, (n, t1, t2) in enumerate([("1", "加盟店ページを開く", "海音（かのん）\n〜心体の調律〜"),
+                                 ("2", "「通販メニュー」から", "【グローバル限定】を選んで\n購入")]):
     x = 1.4 + i * 15.9
     box(sl, x, 4.8, 15.0, 11.8, fill=WHITE, line=GOLD, lw=1.25)
     text(sl, x, 5.4, 15.0, 2.8, n, size=64, color=GOLD, align=PP_ALIGN.CENTER, font=HEAD)
