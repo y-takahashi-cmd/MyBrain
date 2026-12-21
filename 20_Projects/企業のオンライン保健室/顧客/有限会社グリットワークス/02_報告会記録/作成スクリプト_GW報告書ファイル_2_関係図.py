@@ -239,9 +239,9 @@ fig2.patch.set_facecolor('#FFFFFF')
 fig2.suptitle('有限会社グリットワークス　思考パターン・意思決定マップ（5名版）',
               fontsize=16, fontweight='bold', y=0.98)
 
-ax_th = fig2.add_axes([0.06, 0.60, 0.88, 0.34])
+ax_th = fig2.add_axes([0.06, 0.58, 0.88, 0.37])
 ax_th.set_xlim(-0.5, 5.5)
-ax_th.set_ylim(-2.5, 1.5)
+ax_th.set_ylim(-3.4, 1.5)
 ax_th.axis('off')
 ax_th.text(-0.4, 1.3, '思考型', fontsize=13, fontweight='bold', color='#E67E22')
 ax_th.annotate('', xy=(5.4, 0), xytext=(-0.4, 0),
@@ -265,7 +265,7 @@ for pos, group in thought_groups.items():
 
 ax_sp = fig2.add_axes([0.06, 0.24, 0.88, 0.32])
 ax_sp.set_xlim(-0.5, 10.5)
-ax_sp.set_ylim(-2.5, 1.5)
+ax_sp.set_ylim(-3.2, 1.5)
 ax_sp.axis('off')
 ax_sp.text(-0.4, 1.3, '気持ちの決定速度（Tempo）', fontsize=13, fontweight='bold', color='#E67E22')
 ax_sp.text(5, 1.3, '数値０はすべてのマインド速度にあわせられる',
@@ -279,15 +279,19 @@ ax_sp.text(4, 0.5, '標準４', ha='center', va='bottom', fontsize=8.5, color='#
 ax_sp.text(-0.4, -0.5, 'のんびり\n決められない', ha='center', va='center', fontsize=8.5, color='#555555')
 ax_sp.text(10.4, -0.5, '決断早い\nイライラしやすい', ha='center', va='center', fontsize=8.5, color='#555555')
 
-speed_groups = {}
-for m in MEMBERS:
-    speed_groups.setdefault(round(m['speed_pos'], 1), []).append(m)
-for pos, group in speed_groups.items():
-    for i, m in enumerate(group):
-        badge_y = -0.7 - i * 0.65
-        member_badge(ax_sp, pos, badge_y, m, r=0.28)
-        ax_sp.text(pos, badge_y - 0.35, m['id'],
-                   ha='center', va='top', fontsize=6, fontweight='bold', color='#333333')
+# 近い値（差0.6未満）は重ならないよう下に積む（5名版で追加）
+placed = []
+for m in sorted(MEMBERS, key=lambda x: x['speed_pos']):
+    pos = m['speed_pos']
+    near = [lv for p, lv in placed if abs(p - pos) < 0.55]
+    level = 0
+    while level in near:
+        level += 1
+    placed.append((pos, level))
+    badge_y = -0.7 - level * 0.65
+    member_badge(ax_sp, pos, badge_y, m, r=0.28)
+    ax_sp.text(pos + 0.35, badge_y, f"{m['id']} {pos}",
+               ha='left', va='center', fontsize=7, fontweight='bold', color='#333333')
 
 ax_sk = fig2.add_axes([0.06, 0.03, 0.88, 0.19])
 ax_sk.set_xlim(10, 100)
