@@ -9,7 +9,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
 DIR = r"C:\Users\y-takahashi\MyBrain\20_Projects\ストレスチェック\提案\河野桃子_美容専門学校"
 SRC = os.path.join(DIR, "鶴原明佳音_本人用まとめ素材_20261221")
-OUT = os.path.join(DIR, "鶴原明佳音_本人用まとめ_20261221.pptx")
+OUT = os.path.join(DIR, "鶴原明佳音様_本人用まとめ_20261221.pptx")
 
 NAVY = RGBColor(0x1F, 0x3A, 0x5F)
 BLUE = RGBColor(0x74, 0xB2, 0xE0)
