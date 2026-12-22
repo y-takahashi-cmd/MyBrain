@@ -156,7 +156,7 @@ def _act_num(sl, act):
             r2.font.color.rgb = r.font.color.rgb
 
 
-def _front(prs, person, my, header="企業のオンライン保健室　はたらくトリセツ"):
+def _front(prs, person, my, header="企業のオンライン保健室　はたらくトリセツ", no_kikinou=False):
     name, pc, pc_desc, engine, act, tp, hitokoto, lucky = person[:8]
     tempo = person[8] if len(person) > 8 else None
     band, ink, dark = COLORS[pc]
@@ -173,8 +173,12 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
     _text(s, 6.95, 1.02, 1.8, 0.25, ENGINE[engine], size=4.5, color=GRAY, align=PP_ALIGN.CENTER)
 
     gx, gy, cw, ch = 0.35, 1.95, 1.55, 0.95
-    _text(s, gx, 1.65, 3.3, 0.3, "利き脳タイプ" if my else "利き脳タイプ（未判定）", size=6, bold=True, color=GRAY)
-    for r_, c_, tname, col in TYPES:
+    if no_kikinou:
+        TYPES_ = []
+    else:
+        TYPES_ = TYPES
+        _text(s, gx, 1.65, 3.3, 0.3, "利き脳タイプ" if my else "利き脳タイプ（未判定）", size=6, bold=True, color=GRAY)
+    for r_, c_, tname, col in TYPES_:
         mine = (r_, c_) == my
         x = gx + c_ * (cw + 0.08)
         y = gy + r_ * (ch + 0.08)
@@ -185,7 +189,7 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
               color=WHITE if mine else GRAY, align=PP_ALIGN.CENTER)
 
     bar = dark if pc == "白" else band
-    mx, mw = 3.85, 4.9
+    mx, mw = (0.35, 8.4) if no_kikinou else (3.85, 4.9)
     if tempo:
         tl, world, tlabel = tempo
         wname, wphrase = WORLD.get(world, (world, ""))
@@ -211,11 +215,19 @@ def _front(prs, person, my, header="企業のオンライン保健室　はた�
     _text(s, 7.5, hy + 0.06, 1.15, hh - 0.14, f"Lucky\n{lucky}", size=6.5, bold=True, color=dark, align=PP_ALIGN.CENTER)
 
 
-def _back(prs, back_title="トリセツ名札の見方", with_tempo=False):
+def _back(prs, back_title="トリセツ名札の見方", with_tempo=False, no_kikinou=False):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _box(s, 0, 0, 9.1, 5.5, fill=WHITE)
     _box(s, 0, 0, 9.1, 0.6, fill=NAVY)
     _text(s, 0.35, 0.05, 8.4, 0.5, back_title, size=9, bold=True, color=WHITE)
+    if no_kikinou:  # 利き脳なし版（2026-12-22 荻野さん・由香さん指示）
+        _text(s, 0.35, 0.9, 8.4, 0.4, "上の帯の色＝パワーカラー（外から見える印象）／心のエンジン＝潜在意識", size=6.5, color=NAVY)
+        _text(s, 0.35, 1.5, 8.4, 0.4, "メーター＝動き出し方・伝わり方・心のテンポ", size=6.5, color=NAVY)
+        _text(s, 0.35, 2.1, 8.4, 0.4, "真ん中が正解ではなく、どの位置もその人の持ち味です", size=6.5, color=NAVY)
+        _text(s, 0.35, 2.7, 8.4, 0.4, "動き出し方の横の数字＝アクティビティレベル（平均は 240,000,000）", size=6, color=GRAY)
+        _box(s, 0.35, 4.2, 8.4, 0.95, fill=RGBColor(0xEA, 0xF2, 0xFA), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        _text(s, 0.55, 4.25, 8.0, 0.85, "これは評価ではありません。自分を活かすヒントです。\n迷った時、人との関わり方に悩んだ時に見てください。", size=6.5, bold=True, color=NAVY)
+        return
     _text(s, 0.35, 0.7, 8.4, 0.35, "利き脳タイプ：指を組んで下になる親指＝受け取り方／腕を組んで下になる腕＝出し方", size=5.5, color=GRAY)
     desc = {
         "切りひらく": "親指 左・腕 右｜新しいことの最初の一歩",
@@ -234,13 +246,13 @@ def _back(prs, back_title="トリセツ名札の見方", with_tempo=False):
     _text(s, 0.55, 4.25, 8.0, 0.85, "これは評価ではありません。関わり方のヒントです。\n「この人にはどう伝えるといいかな？」と思った時に見てください。", size=6.5, bold=True, color=NAVY)
 
 
-def build(out, people, kikinou, header="企業のオンライン保健室　はたらくトリセツ", back_title="トリセツ名札の見方"):
+def build(out, people, kikinou, header="企業のオンライン保健室　はたらくトリセツ", back_title="トリセツ名札の見方", no_kikinou=False):
     prs = Presentation()
     prs.slide_width = Cm(9.1)
     prs.slide_height = Cm(5.5)
     for person in people:
-        _front(prs, person, kikinou.get(person[0]), header)
-    _back(prs, back_title, with_tempo=any(len(p) > 8 for p in people))
+        _front(prs, person, kikinou.get(person[0]), header, no_kikinou)
+    _back(prs, back_title, with_tempo=any(len(p) > 8 for p in people), no_kikinou=no_kikinou)
     prs.save(out)
     return out
 
