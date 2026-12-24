@@ -42,21 +42,22 @@ def text(s, x, y, w, h, lines, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
         ea = r._r.get_or_add_rPr().makeelement(qn('a:ea'), {'typeface': 'Meiryo'})
         r._r.get_or_add_rPr().append(ea)
 
-def pic(s, name, x, y, w, h):
+def pic(s, name, x, y, w, h, top=0.5):
     path = os.path.join(HERE, name)
     iw, ih = Image.open(path).size
     tr, ir = w / h, iw / ih
     a = s.shapes.add_picture(path, Inches(x), Inches(y), Inches(w), Inches(h))
     if ir > tr: a.crop_left = a.crop_right = (1 - tr / ir) / 2
-    else: a.crop_top = a.crop_bottom = (1 - ir / tr) / 2
+    else:
+        cut = 1 - ir / tr; a.crop_top = cut * top; a.crop_bottom = cut * (1 - top)
 
 def head(s, t):
     box(s, 0, 0, 13.333, 0.18, BLUE, shape=MSO_SHAPE.RECTANGLE)
     text(s, 0.7, 0.45, 12, 0.9, [(t, 32, NAVY, True)])
 
-def question(img, q, note):
+def question(img, q, note, top=0.5):
     s = slide(note)
-    pic(s, img, 0, 0, 13.333, 3.4)
+    pic(s, img, 0, 0, 13.333, 3.4, top)
     text(s, 0.7, 3.5, 11.9, 1.2, [(q, 36, NAVY, True)], PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
     box(s, 1.2, 4.85, 10.93, 2.2, WHITE, BLUE)
     text(s, 1.4, 4.9, 6, 0.5, [('先生の言葉', 14, DEEP, True)])
@@ -80,12 +81,12 @@ s = slide('''今日はこの順番でお話しします。
 
 ※「気になる人だけ先に」と言われたら、3枚目をすぐ話して4枚目へ。''')
 head(s, '今日の流れ')
-items = [('1', 'ご報告', '3か月で\n見えたこと'), ('2', '理念', '何のための\n事務所か'), ('3', '役割', '誰に何を\n任せるか'), ('4', '最初の一歩', '年明けに\n始めること')]
+items = [('1', 'ご報告', '3か月で\n見えたこと'), ('2', '理念', '何のための\n事務所か'), ('3', '役割と評価', '誰に何を任せ\n何を認めるか'), ('4', '最初の一歩', '年明けに\n始めること')]
 for i, (n, a, b) in enumerate(items):
     x = 0.7 + i * 3.1
     box(s, x, 2.2, 2.6, 3.4, NAVY if n == '2' else WHITE, BLUE)
     c1, c2 = (WHITE, WHITE) if n == '2' else (NAVY, GRAY)
-    text(s, x, 2.4, 2.6, 3.0, [(n, 30, BLUE, True), (a, 26, c1, True)] + [(l, 18, c2, False) for l in b.split('\n')], C_, M)
+    text(s, x, 2.4, 2.6, 3.0, [(n, 30, BLUE, True), (a, 24, c1, True)] + [(l, 18, c2, False) for l in b.split('\n')], C_, M)
     if i < 3:
         box(s, x + 2.66, 3.7, 0.38, 0.4, BLUE, shape=MSO_SHAPE.RIGHT_ARROW)
 
@@ -158,13 +159,13 @@ for i in range(rows):
 text(s, 0.7, 6.1, 11.93, 0.8, [('任せる時は、その時間も「仕事」として数える', 26, DEEP, True)], C_, M)
 
 # 7 評価
-question('yakuwari.png', '何を頑張ると、認めてもらえますか？', '''「社員さんから見て、何を頑張ると認めてもらえる事務所ですか？」
+question('yakuwari.png', 'この事務所では、何を頑張ると認められますか？', '''「社員さんから見て、何を頑張ると認めてもらえる事務所ですか？」
 「評価の決まりのようなものは、今ありますか？」
 「まとめ役や新しい方への指導も、評価に入っていますか？」
 
 今日は「あるかどうか」を聴くだけでよい。制度づくりの話には入らない。
 試験の合否とは別に、仕事での成長を言葉で伝えることは、今日からでもできる。
-例：「〇〇の対応、助かった」''')
+例：「〇〇の対応、助かった」''', 0.1)
 
 # 8 最初の一歩
 question('ippo.png', '年明けに、まず一つ始めるなら？', '''「今日お話しした中で、年明けにまず一つ始めるなら、どれにしますか？」
