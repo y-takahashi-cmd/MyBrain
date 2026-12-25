@@ -1,0 +1,44 @@
+import os, sys
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.oxml.ns import qn
+from PIL import Image
+H=os.path.dirname(os.path.abspath(__file__))
+OUT=os.path.join(os.path.dirname(H),'杉山耕一税理士事務所様_冬の体調管理_202612_v0.1.pptx')
+if os.path.exists(OUT): sys.exit('同じ名前があるので中止')
+C=RGBColor.from_string; NAVY,DEEP,BLUE,GRAY,PALE='1A3A5C','2E6BA6','74B2E0','4A4A4A','F2F8FC'
+p=Presentation(); p.slide_width,p.slide_height=Inches(13.333),Inches(7.5)
+s=p.slides.add_slide(p.slide_layouts[6]); s.background.fill.solid(); s.background.fill.fore_color.rgb=C(PALE)
+def box(x,y,w,h,fill,shape=MSO_SHAPE.ROUNDED_RECTANGLE,adj=0.04):
+    b=s.shapes.add_shape(shape,Inches(x),Inches(y),Inches(w),Inches(h)); b.fill.solid(); b.fill.fore_color.rgb=C(fill); b.line.fill.background(); b.shadow.inherit=False
+    if shape==MSO_SHAPE.ROUNDED_RECTANGLE: b.adjustments[0]=adj
+def text(x,y,w,h,lines,al=PP_ALIGN.LEFT,an=MSO_ANCHOR.TOP):
+    tf=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h)).text_frame; tf.word_wrap=True; tf.vertical_anchor=an
+    for i,(t,z,c,b) in enumerate(lines):
+        q=tf.paragraphs[0] if i==0 else tf.add_paragraph(); q.alignment=al; q.line_spacing=1.15
+        r=q.add_run(); r.text=t; r.font.size=Pt(z); r.font.bold=b; r.font.color.rgb=C(c); r.font.name='Meiryo'
+        pr=r._r.get_or_add_rPr(); pr.append(pr.makeelement(qn('a:ea'),{'typeface':'Meiryo'}))
+def pic(n,x,y,w,h):
+    f=os.path.join(H,n+'.png'); W,Hh=Image.open(f).size; k=s.shapes.add_picture(f,Inches(x),Inches(y),Inches(w),Inches(h)); r,t=W/Hh,w/h
+    if r>t: k.crop_left=k.crop_right=(1-t/r)/2
+    else: k.crop_top=k.crop_bottom=(1-r/t)/2
+box(0,0,13.333,1.55,BLUE,MSO_SHAPE.RECTANGLE)
+text(0.5,0.12,12.3,0.4,[('企業のオンライン保健室より｜2026年12月',13,'FFFFFF',True)])
+text(0.5,0.42,12.3,0.65,[('この冬を、元気に走りきるために',30,'FFFFFF',True)])
+text(0.5,1.03,12.3,0.45,[('体調を整えることが、仕事も勉強も守る、一番の近道です',16,NAVY,True)])
+cards=[('sleep','1','眠る時間を、先に決める',['「終わったら寝る」ではなく、','「○時に寝る」から予定を組みます。'],'わたしの寝る時間：　　　時'),
+ ('food','2','忙しい日ほど、抜かずに食べる',['時間がない日は、おにぎりと','温かい汁物だけでもかまいません。'],'抜きやすいのは：朝 ・ 昼 ・ 夜'),
+ ('rest','3','「おかしいな」で、早めに休む',['のどの痛み・寒気・だるさが出たら、','自分から早めに連絡を。つらい時は受診を。'],'わたしの最初のサイン：')]
+for i,(n,k,t,b,q) in enumerate(cards):
+    x=0.45+i*4.18; box(x,1.75,4.05,4.35,'FFFFFF'); pic(n,x+0.15,1.9,3.75,1.95)
+    box(x+0.15,3.98,0.45,0.45,DEEP,MSO_SHAPE.OVAL); text(x+0.15,3.96,0.45,0.45,[(k,15,'FFFFFF',True)],PP_ALIGN.CENTER,MSO_ANCHOR.MIDDLE)
+    text(x+0.62,3.96,3.4,0.48,[(t,14.5,NAVY,True)],an=MSO_ANCHOR.MIDDLE)
+    text(x+0.12,4.5,3.85,0.8,[(l,12.5,GRAY,False) for l in b])
+    box(x+0.15,5.42,3.75,0.5,PALE); text(x+0.22,5.42,3.6,0.5,[(q,12.5,DEEP,True)],an=MSO_ANCHOR.MIDDLE)
+box(0.45,6.27,12.41,1.0,NAVY,adj=0.1)
+text(0.7,6.27,9.7,1.0,[('1週間寝込むと、1日2時間の勉強なら14時間分。',17,'FFFFFF',True),('予防は、自分の時間を守ることです。手洗い・換気・加湿も忘れずに。',13,'FFFFFF',False)],an=MSO_ANCHOR.MIDDLE)
+text(10.3,6.27,2.35,1.0,[('髙橋由香',15,'FFFFFF',True)],PP_ALIGN.RIGHT,MSO_ANCHOR.MIDDLE)
+p.save(OUT); print(OUT)
