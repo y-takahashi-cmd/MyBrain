@@ -33,12 +33,16 @@ cards=[('sleep','1','眠る時間を、先に決める',['「終わったら寝�
  ('food','2','忙しい日ほど、抜かずに食べる',['時間がない日は、おにぎりと','温かい汁物だけでもかまいません。'],'抜きやすいのは：朝 ・ 昼 ・ 夜'),
  ('rest','3','「おかしいな」で、早めに休む',['のどの痛み・寒気・だるさが出たら、','自分から早めに連絡を。つらい時は受診を。'],'わたしの最初のサイン：')]
 for i,(n,k,t,b,q) in enumerate(cards):
-    x=0.45+i*4.18; box(x,1.75,4.05,4.35,'FFFFFF'); pic(n,x+0.15,1.9,3.75,1.95)
-    box(x+0.15,3.98,0.45,0.45,DEEP,MSO_SHAPE.OVAL); text(x+0.15,3.96,0.45,0.45,[(k,15,'FFFFFF',True)],PP_ALIGN.CENTER,MSO_ANCHOR.MIDDLE)
-    text(x+0.62,3.96,3.4,0.48,[(t,14.5,NAVY,True)],an=MSO_ANCHOR.MIDDLE)
-    text(x+0.12,4.5,3.85,0.8,[(l,12.5,GRAY,False) for l in b])
-    box(x+0.15,5.42,3.75,0.5,PALE); text(x+0.22,5.42,3.6,0.5,[(q,12.5,DEEP,True)],an=MSO_ANCHOR.MIDDLE)
-box(0.45,6.27,12.41,1.0,NAVY,adj=0.1)
-text(0.7,6.27,9.7,1.0,[('1週間寝込むと、1日2時間の勉強なら14時間分。',17,'FFFFFF',True),('予防は、自分の時間を守ることです。手洗い・換気・加湿も忘れずに。',13,'FFFFFF',False)],an=MSO_ANCHOR.MIDDLE)
-text(10.3,6.27,2.35,1.0,[('髙橋由香',15,'FFFFFF',True)],PP_ALIGN.RIGHT,MSO_ANCHOR.MIDDLE)
+    x=0.45+i*4.18; box(x,1.7,4.05,3.72,'FFFFFF'); pic(n,x+0.15,1.82,3.75,1.55)
+    box(x+0.15,3.46,0.45,0.45,DEEP,MSO_SHAPE.OVAL); text(x+0.15,3.44,0.45,0.45,[(k,15,'FFFFFF',True)],PP_ALIGN.CENTER,MSO_ANCHOR.MIDDLE)
+    text(x+0.62,3.44,3.4,0.48,[(t,14.5,NAVY,True)],an=MSO_ANCHOR.MIDDLE)
+    text(x+0.12,3.93,3.85,0.8,[(l,12.5,GRAY,False) for l in b])
+    box(x+0.15,4.8,3.75,0.48,PALE); text(x+0.22,4.8,3.6,0.48,[(q,12.5,DEEP,True)],an=MSO_ANCHOR.MIDDLE)
+box(0.45,5.54,12.41,0.98,'FFF6D6',adj=0.1)
+text(0.65,5.54,1.9,0.98,[('髙橋の工夫',16,'9A7400',True)],an=MSO_ANCHOR.MIDDLE)
+text(2.45,5.54,10.3,0.98,[('のどに塗るスプレー（のどぬ〜るスプレーなど）と、いつもの常備薬を、手の届く所に置いています。',13.5,NAVY,True),
+ ('※ヨウ素が入ったスプレーは、甲状腺の病気がある方、妊娠中・授乳中の方、ヨウ素アレルギーの方は、使う前に医師・薬剤師へご相談ください。',10,GRAY,False)],an=MSO_ANCHOR.MIDDLE)
+box(0.45,6.63,12.41,0.72,NAVY,adj=0.12)
+text(0.7,6.63,10.2,0.72,[('1週間寝込むと、1日2時間の勉強なら14時間分。予防は、自分の時間を守ることです。',15.5,'FFFFFF',True)],an=MSO_ANCHOR.MIDDLE)
+text(10.6,6.63,2.05,0.72,[('髙橋由香',14,'FFFFFF',True)],PP_ALIGN.RIGHT,MSO_ANCHOR.MIDDLE)
 p.save(OUT); print(OUT)
