@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="google" content="notranslate"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>匿名化ツール（このパソコンの中だけで動きます）</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:17px/1.75 "BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;color:#1d3445;background:#f2f7fb}
+header{background:#74B2E0;color:#0d2a3e;padding:14px 28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;margin:0}header p{margin:0;font-size:16px}header button{margin-left:auto}
+main{max-width:1500px;margin:0 auto;padding:20px 28px 80px}
+section{background:#fff;border:1px solid #c9dfef;border-radius:12px;padding:18px 22px;margin-bottom:20px}
+h2{font-size:21px;margin:0 0 6px}h2 b{display:inline-block;background:#1f6696;color:#fff;border-radius:8px;padding:0 12px;margin-right:10px}
+p{margin:4px 0 10px}
+textarea{width:100%;font:inherit;border:2px solid #9cc5e2;border-radius:8px;padding:12px;background:#fff;color:inherit;resize:vertical}
+button,select,input[type=text]{font:inherit;border-radius:8px;border:2px solid #1f6696;background:#fff;color:#1f4e70;padding:6px 16px}
+button{cursor:pointer;font-weight:bold}button:hover{background:#e3f0f9}
+button.main{background:#1f6696;color:#fff;font-size:20px;padding:10px 32px}button.main:hover{background:#174f75}
+button:disabled{background:#dfe6eb;border-color:#b4c2cc;color:#5a6b77;cursor:not-allowed}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:22px}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cmp>*,.two>*{min-width:0}
+@media(max-width:900px){.two,.cmp{grid-template-columns:1fr}}
+.pane{white-space:pre-wrap;overflow-wrap:anywhere;height:56vh;overflow:auto;border:2px solid #9cc5e2;border-radius:8px;padding:12px;background:#fff}
+#after{background:#fbfdff}
+h3{font-size:18px;margin:6px 0}
+.m{background:#bfe0f6;border-radius:4px;padding:0 2px}.s{background:#ffe89a;border-radius:4px;padding:0 1px;border-bottom:2px solid #b98900}.x{background:#ffc78f;border-bottom:3px solid #a84f00;font-weight:bold}
+.tb{max-height:46vh;overflow:auto;border:1px solid #c9dfef;border-radius:8px}
+table{border-collapse:collapse;width:100%}th{position:sticky;top:0;background:#dcecf8;text-align:left;z-index:1}th,td{padding:6px 10px;border-bottom:1px solid #dbe8f1;vertical-align:middle}
+td input[type=text]{width:9em;padding:3px 8px}td select{padding:3px 6px;max-width:13em}input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin-right:6px}
+.why{color:#7a4a00;font-size:15px}.off td{color:#5a6b77}
+.note{background:#fff6d6;border-left:6px solid #e0a800;padding:10px 16px;border-radius:6px;margin:10px 0}
+.bad{background:#ffe6cf;border-left-color:#a84f00}.ok{background:#e2f3e6;border-left-color:#3b8a50}
+label.c{display:block;margin:8px 0}#msg{font-weight:bold}
+</style></head><body>
+<header><h1>匿名化ツール</h1><p>入れた文章は、このパソコンの外に出ません。保存もしません。</p><button id="clear">すべて消す</button></header>
+<main>
+<section><h2><b>1</b>文字起こしを入れる</h2>
+<div class="two"><div>
+<p>ここに貼り付けるか、「ファイルを選ぶ」で文字起こし（.txt）を選びます。</p>
+<textarea id="src" rows="12" spellcheck="false" autocomplete="off" aria-label="文字起こし" placeholder="ここに貼り付け"></textarea>
+<div class="row"><button id="fsrc">ファイルを選ぶ</button><span id="cnt"></span></div></div>
+<div><p><strong>名簿（入れると、もれが減ります）</strong><br>1行に1人。「仮名：本当の名前、別の書き方」</p>
+<textarea id="ros" rows="9" spellcheck="false" autocomplete="off" aria-label="名簿" placeholder="例&#10;社員A：北川誠一、北河&#10;社員B：塩見&#10;会社A：みどり商事"></textarea>
+<div class="row"><button id="fros">名簿を選ぶ</button></div></div></div>
+<input type="file" id="f1" accept=".txt,.vtt,.md,.srt" hidden><input type="file" id="f2" accept=".txt" hidden>
+<div class="row"><button class="main" id="go" disabled>準備しています…</button>
+<label><input type="checkbox" id="age" checked>年齢は「40代」のようにぼかす</label>
+<label><input type="checkbox" id="time">時刻の行を消す</label></div>
+<div id="err" class="note bad" hidden role="alert"></div></section>
+
+<div id="res" hidden>
+<section><h2><b>2</b>見つけた名前を確かめる</h2>
+<p>チェックの付いた言葉が仮名に変わります。隠さなくてよいものは、チェックを外します。仮名は書きかえられます。</p>
+<div class="tb"><table><thead><tr><th>隠す</th><th>種類</th><th>元の言葉</th><th>仮名</th><th>数</th><th>同じ人・同じ所ならまとめる</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="row"><strong>見つかっていない言葉を足す</strong><input type="text" id="addw" autocomplete="off" spellcheck="false" placeholder="隠したい言葉" aria-label="隠したい言葉"><select id="addk" aria-label="種類"><option>人名</option><option>会社</option><option>事務所</option><option>病院</option><option>学校</option><option>施設</option><option>地名</option></select><button id="addb">足して隠す</button><span>下の文章で言葉をなぞると、ここに入ります。</span></div>
+</section>
+<section><h2><b>3</b>見くらべて、直す</h2>
+<p><span class="m">水色</span>＝置きかえた所　<span class="s">黄色</span>＝<strong>そのまま残っている</strong>、個人が分かるかもしれない所（病気・家族・年齢・日付・仕事・出身）　<span class="x">だいだい</span>＝安全に関わる言葉</p>
+<p id="scount"></p>
+<div class="row"><button id="prev">前の黄色へ</button><button id="next">次の黄色へ</button><span id="spos" aria-live="polite"></span></div>
+<div class="cmp"><div><h3>元の文章</h3><div class="pane" id="before" tabindex="0"></div></div><div><h3>匿名化した文章（ここで直接直せます）</h3><div class="pane" id="after" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="匿名化した文章"></div></div></div>
+</section>
+<section><h2><b>4</b>最後に確かめて、コピーする</h2>
+<div class="note"><strong>機械なので、必ずもれがあります。</strong>聞き取りまちがいの名前、あだ名、めずらしい名字、「あの病気で休んだ人」のような話の中身は見つけられません。人数の少ない職場では、名前がなくても、出来事だけで誰か分かることがあります。</div>
+<div id="leak" class="note"></div>
+<label class="c"><input type="checkbox" class="ck">匿名化した文章を、最後まで自分の目で読んだ</label>
+<label class="c"><input type="checkbox" class="ck">黄色の所（病気・家族・日付など）は、残してよいか確かめた</label>
+<label class="c"><input type="checkbox" class="ck">知っている人が読んでも、誰のことか分からない</label>
+<div class="row"><button class="main" id="copy" disabled>匿名化した文章をコピー</button><span id="msg" role="status"></span></div>
+<p>3つともチェックすると、コピーできます。終わったら、右上の「すべて消す」を押してください。</p>
+</section></div>
+</main>
+/*PARTS*/
+<script>
+const $=i=>document.getElementById(i);let tk=null,st=null,dirty=false,cur=-1;
+const err=m=>{$('err').hidden=!m;$('err').textContent=m||''};
+// 辞書は、このファイルの中に入っている
+(async()=>{try{const L={};await Promise.all([...document.querySelectorAll('script[data-d]')].map(async e=>{const b=Uint8Array.fromBase64?Uint8Array.fromBase64(e.textContent.trim()):Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));
+ L[e.dataset.d]=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();e.remove()}));
+ window.__dic=(u,cb)=>cb(null,L[u.split('/').pop()]);
+ kuromoji.builder({dicPath:'d/'}).build((e,t)=>{if(e)throw e;tk=t;$('go').disabled=false;$('go').textContent='匿名化する'})}catch(e){$('go').textContent='準備できませんでした';err('準備ができませんでした。いちど閉じて、Google Chrome か Microsoft Edge で開き直してください。')}})();
+const opt=()=>({age:$('age').checked});
+const src=()=>{let t=$('src').value.replace(/\r/g,'');if($('time').checked)t=t.replace(/^WEBVTT.*\n+/,'').replace(/^(?:\d+\n)?[\d:.,]+ --> [\d:.,]+.*\n/gm,'');return t};
+$('src').oninput=()=>{$('cnt').textContent=$('src').value?$('src').value.length.toLocaleString()+'文字':''};
+async function read(inp,to){const f=inp.files[0];inp.value='';if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('shift_jis').decode(b)}to.value=t;to.dispatchEvent(new Event('input'))}
+$('fsrc').onclick=()=>$('f1').click();$('fros').onclick=()=>$('f2').click();$('f1').onchange=()=>read($('f1'),$('src'));$('f2').onchange=()=>read($('f2'),$('ros'));
+const keep=()=>!dirty||confirm('右の文章を手で直した所が、元に戻ります。続けますか？');
+$('go').onclick=()=>{err('');if(!src().trim()){err('文字起こしを入れてから押してください。');$('src').focus();return}if(!keep())return;
+ $('go').disabled=true;$('go').textContent='匿名化しています…';setTimeout(()=>{try{st=Core.detect(src(),tk,$('ros').value);$('res').hidden=false;draw();$('res').scrollIntoView({behavior:'smooth'})}catch(e){err('うまく処理できませんでした。文章を半分に分けて試してください。')}$('go').disabled=false;$('go').textContent='もう一度、匿名化する'},30)};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function paint(box,text,marks){const f=document.createDocumentFragment();let p=0;
+ const plain=s=>{let q=0;for(const m of Core.sens(s)){f.append(s.slice(q,m.a));const e=el('span',m.kind==='安全'?'s x':'s',s.slice(m.a,m.b));e.title=m.kind+'（そのまま残っています）';f.append(e);q=m.b}f.append(s.slice(q))};
+ for(const m of marks){plain(text.slice(p,m.a));const e=el('span','m',text.slice(m.a,m.b));e.title=m.kind;f.append(e);p=m.b}plain(text.slice(p));box.replaceChildren(f)}
+function draw(){const r=Core.build(st,opt());dirty=false;cur=-1;$('spos').textContent='';
+ const n=new Map();for(const s of r.left)if(s.ent)n.set(s.ent,(n.get(s.ent)||0)+1);
+ const es=[...st.ents].sort((a,b)=>(a.on&&!a.why?1:0)-(b.on&&!b.why?1:0));const rows=es.map(e=>{const tr=el('tr',e.on?'':'off');
+  const c=el('input');c.type='checkbox';c.checked=e.on;c.setAttribute('aria-label',e.show+'を隠す');c.onchange=()=>{if(!keep()){c.checked=e.on;return}e.on=c.checked;draw()};
+  const p=el('input');p.type='text';p.value=e.pseudo;p.autocomplete='off';p.spellcheck=false;p.setAttribute('aria-label',e.show+'の仮名');p.onchange=()=>{if(!p.value.trim()||!keep()){p.value=e.pseudo;return}e.pseudo=p.value.trim();draw()};
+  const s=el('select');s.setAttribute('aria-label',e.show+'をまとめる先');s.append(new Option('そのまま',''));for(const o of st.ents)if(o!==e&&(o.kind==='人名')===(e.kind==='人名'))s.append(new Option(o.show+'（'+o.pseudo+'）と同じ',o.id));
+  s.onchange=()=>{const o=st.ents.find(x=>x.id==s.value);if(!o||!keep()){s.value='';return}Core.merge(st,e,o);draw()};
+  const w=el('td',null,e.show);const k=[...e.keys].filter(x=>x!==Core.nosp(e.show));if(k.length)w.append(el('div','',"ほか："+k.join('、')));if(e.why)w.append(el('div','why',e.why));
+  const tds=[c,e.kind,w,p,String(n.get(e)||0),s].map(x=>x===w?w:(()=>{const d=el('td');d.append(x);return d})());tr.append(...tds);return tr});
+ $('tb').replaceChildren(...rows);if(!rows.length){const d=el('td',null,'名前や会社名は見つかりませんでした。下の文章を読んで、確かめてください。');d.colSpan=6;const tr=el('tr');tr.append(d);$('tb').append(tr)}
+ paint($('before'),st.text,r.left);paint($('after'),r.out,r.right);check()}
+function check(){const t=$('after').textContent,c={};for(const s of Core.sens(t))c[s.kind]=(c[s.kind]||0)+1;
+ const k=Object.keys(c);$('scount').textContent=k.length?'残っている所：'+k.map(x=>x+' '+c[x]+'か所').join('、'):'黄色の所はありません。';
+ const l=Core.leaks(st,t);$('leak').className='note '+(l.length?'bad':'ok');$('leak').textContent=l.length?'まだ残っている言葉があります：'+l.slice(0,12).join('、')+'　右の文章で直すか、2の表でチェックを入れてください。':'2の表で「隠す」にした言葉は、文章に残っていません。表にない名前は、目で確かめてください。';
+ document.querySelectorAll('.ck').forEach(x=>x.checked=false);$('copy').disabled=true;$('msg').textContent=''}
+let tm;$('after').addEventListener('input',()=>{dirty=true;document.querySelectorAll('.ck').forEach(x=>x.checked=false);$('copy').disabled=true;clearTimeout(tm);tm=setTimeout(()=>st&&check(),400)});
+document.querySelectorAll('.ck').forEach(x=>x.onchange=()=>{$('copy').disabled=![...document.querySelectorAll('.ck')].every(y=>y.checked)});
+$('age').onchange=()=>{if(st){if(keep())draw();else $('age').checked=!$('age').checked}};
+$('addb').onclick=()=>{const w=$('addw').value.trim();if(!w||!st||!keep())return;Core.addManual(st,w,$('addk').value);$('addw').value='';const y=[$('before').scrollTop,$('after').scrollTop];draw();lock=true;$('before').scrollTop=y[0];$('after').scrollTop=y[1];setTimeout(()=>lock=false,80)};
+$('addw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('addb').click()};
+document.addEventListener('mouseup',()=>{const s=getSelection(),t=s.toString().trim();if(t&&t.length<=30&&!t.includes('\n')&&s.anchorNode&&($('before').contains(s.anchorNode)||$('after').contains(s.anchorNode)))$('addw').value=t});
+let lock=false;const sync=(a,b)=>a.addEventListener('scroll',()=>{if(lock)return;lock=true;b.scrollTop=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight)*(b.scrollHeight-b.clientHeight);requestAnimationFrame(()=>requestAnimationFrame(()=>lock=false))});sync($('before'),$('after'));sync($('after'),$('before'));
+function jump(d){const a=[...$('after').querySelectorAll('.s')];if(!a.length)return;cur=(cur+d+a.length)%a.length;a.forEach(x=>x.style.outline='');const e=a[cur];e.style.outline='3px solid #1f6696';$('after').scrollTop+=e.getBoundingClientRect().top-$('after').getBoundingClientRect().top-120;$('spos').textContent=(cur+1)+' / '+a.length+'　'+e.title}
+$('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(cur<0?0:-1);
+$('copy').onclick=async()=>{const t=$('after').textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=el('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}$('msg').textContent=ok?'コピーしました。貼り付けて使えます。':'コピーできませんでした。右の文章を選んで、コピーしてください。'};
+function wipe(){st=null;dirty=false;for(const i of ['src','ros','addw'])$(i).value='';for(const i of ['tb','before','after'])$(i).replaceChildren();for(const i of ['cnt','leak','scount','msg','spos'])$(i).textContent='';document.querySelectorAll('.ck').forEach(x=>x.checked=false);$('copy').disabled=true;$('res').hidden=true;if(tk)$('go').textContent='匿名化する';err('')}
+$('clear').onclick=()=>{if(($('src').value||st)&&!confirm('入れた文章・名簿・結果を、すべて消します。よいですか？'))return;wipe();scrollTo(0,0);$('src').focus()};
+addEventListener('pagehide',wipe);
+</script></body></html>
