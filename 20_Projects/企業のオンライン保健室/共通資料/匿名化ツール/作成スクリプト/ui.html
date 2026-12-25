@@ -46,7 +46,7 @@ label.c{display:block;margin:8px 0}#msg{font-weight:bold}
 <input type="file" id="f1" accept=".txt,.vtt,.md,.srt" hidden><input type="file" id="f2" accept=".txt" hidden>
 <div class="row"><button class="main" id="go" disabled>準備しています…</button>
 <label><input type="checkbox" id="age" checked>年齢は「40代」のようにぼかす</label>
-<label><input type="checkbox" id="time">時刻の行を消す</label></div>
+<label>時間は <select id="time"><option value="keep">そのまま</option><option value="short">短くして残す</option><option value="none">消す</option></select></label></div>
 <div id="err" class="note bad" hidden role="alert"></div></section>
 
 <div id="res" hidden>
@@ -81,7 +81,8 @@ const err=m=>{$('err').hidden=!m;$('err').textContent=m||''};
  window.__dic=(u,cb)=>cb(null,L[u.split('/').pop()]);
  kuromoji.builder({dicPath:'d/'}).build((e,t)=>{if(e)throw e;tk=t;$('go').disabled=false;$('go').textContent='匿名化する'})}catch(e){$('go').textContent='準備できませんでした';err('準備ができませんでした。いちど閉じて、Google Chrome か Microsoft Edge で開き直してください。')}})();
 const opt=()=>({age:$('age').checked});
-const src=()=>{let t=$('src').value.replace(/\r/g,'');if($('time').checked)t=t.replace(/^WEBVTT.*\n+/,'').replace(/^(?:\d+\n)?[\d:.,]+ --> [\d:.,]+.*\n/gm,'');return t};
+const src=()=>{let t=$('src').value.replace(/\r/g,'');const m=$('time').value;if(m==='keep')return t;t=t.replace(/^WEBVTT.*\n+/,'');
+ return t.replace(/^(?:\d+\n)?(\d{1,2}:\d{2}(?::\d{2})?)[\d.,]* --> [\d:.,]+.*\n/gm,m==='short'?'[$1] ':'').replace(/\n{2,}/g,'\n')};
 $('src').oninput=()=>{$('cnt').textContent=$('src').value?$('src').value.length.toLocaleString()+'文字':''};
 async function read(inp,to){const f=inp.files[0];inp.value='';if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('shift_jis').decode(b)}to.value=t;to.dispatchEvent(new Event('input'))}
 // ファイルを画面に落としても、ページが切りかわらないようにする
@@ -112,6 +113,7 @@ function check(){const t=$('after').textContent,c={};for(const s of Core.sens(t)
  document.querySelectorAll('.ck').forEach(x=>x.checked=false);$('copy').disabled=true;$('msg').textContent=''}
 let tm;$('after').addEventListener('input',()=>{dirty=true;document.querySelectorAll('.ck').forEach(x=>x.checked=false);$('copy').disabled=true;clearTimeout(tm);tm=setTimeout(()=>st&&check(),400)});
 document.querySelectorAll('.ck').forEach(x=>x.onchange=()=>{$('copy').disabled=![...document.querySelectorAll('.ck')].every(y=>y.checked)});
+$('time').onchange=()=>{if(st)$('go').click()};
 $('age').onchange=()=>{if(st){if(keep())draw();else $('age').checked=!$('age').checked}};
 $('addb').onclick=()=>{const w=$('addw').value.trim();if(!w||!st||!keep())return;Core.addManual(st,w,$('addk').value);$('addw').value='';const y=[$('before').scrollTop,$('after').scrollTop];draw();lock=true;$('before').scrollTop=y[0];$('after').scrollTop=y[1];setTimeout(()=>lock=false,80)};
 $('addw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('addb').click()};
