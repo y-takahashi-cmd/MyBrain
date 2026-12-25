@@ -37,7 +37,7 @@ label.c{display:block;margin:8px 0}#msg{font-weight:bold}
 <main>
 <section><h2><b>1</b>文字起こしを入れる</h2>
 <div class="two"><div>
-<p>ここに貼り付けるか、「ファイルを選ぶ」で文字起こし（.txt）を選びます。</p>
+<p>「ファイルを選ぶ」で文字起こし（.txt）を選びます。ファイルをここに引っぱってきても、貼り付けても入ります。</p>
 <textarea id="src" rows="12" spellcheck="false" autocomplete="off" aria-label="文字起こし" placeholder="ここに貼り付け"></textarea>
 <div class="row"><button id="fsrc">ファイルを選ぶ</button><span id="cnt"></span></div></div>
 <div><p><strong>名簿（入れると、もれが減ります）</strong><br>1行に1人。「仮名：本当の名前、別の書き方」</p>
@@ -9587,6 +9587,9 @@ const opt=()=>({age:$('age').checked});
 const src=()=>{let t=$('src').value.replace(/\r/g,'');if($('time').checked)t=t.replace(/^WEBVTT.*\n+/,'').replace(/^(?:\d+\n)?[\d:.,]+ --> [\d:.,]+.*\n/gm,'');return t};
 $('src').oninput=()=>{$('cnt').textContent=$('src').value?$('src').value.length.toLocaleString()+'文字':''};
 async function read(inp,to){const f=inp.files[0];inp.value='';if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('shift_jis').decode(b)}to.value=t;to.dispatchEvent(new Event('input'))}
+// ファイルを画面に落としても、ページが切りかわらないようにする
+addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{const f=e.dataTransfer.files;if(!f.length)return;e.preventDefault();const ros=e.target===$('ros')||/名簿/.test(f[0].name);if(!/\.(txt|vtt|srt|md)$/i.test(f[0].name)){err('文字起こしのファイル（.txt）を入れてください。');return}err('');read({files:f,value:''},ros?$('ros'):$('src'))});
 $('fsrc').onclick=()=>$('f1').click();$('fros').onclick=()=>$('f2').click();$('f1').onchange=()=>read($('f1'),$('src'));$('f2').onchange=()=>read($('f2'),$('ros'));
 const keep=()=>!dirty||confirm('右の文章を手で直した所が、元に戻ります。続けますか？');
 $('go').onclick=()=>{err('');if(!src().trim()){err('文字起こしを入れてから押してください。');$('src').focus();return}if(!keep())return;
