@@ -1,0 +1,47 @@
+import os
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor as C
+from pptx.enum.shapes import MSO_SHAPE as S
+from pptx.enum.text import PP_ALIGN as A, MSO_ANCHOR as M
+from pptx.oxml.ns import qn
+H=os.path.dirname(os.path.abspath(__file__))
+BK,CARD,GOLD,LG,W=[C.from_string(x) for x in ('0B0A08','1A1712','D4AF37','FFE08A','FFFFFF')]
+pr=Presentation(); pr.slide_width=Inches(13.33); pr.slide_height=Inches(7.5)
+s=pr.slides.add_slide(pr.slide_layouts[6]); s.background.fill.solid(); s.background.fill.fore_color.rgb=BK
+I=lambda v:Inches(v/100)
+pic=s.shapes.add_picture(os.path.join(H,'背景_黒金.png'),0,0,width=I(1333)); full=pic.height/9144
+pic.crop_bottom=1-96/full; pic.height=I(96)
+def box(x,y,w,h):
+    b=s.shapes.add_shape(S.ROUNDED_RECTANGLE,I(x),I(y),I(w),I(h)); b.shadow.inherit=False; b.adjustments[0]=.06
+    b.fill.solid(); b.fill.fore_color.rgb=CARD; b.line.color.rgb=GOLD; b.line.width=Pt(1.5)
+def text(x,y,w,h,lines,al=A.LEFT,sp=1.0):
+    t=s.shapes.add_textbox(I(x),I(y),I(w),I(h)).text_frame; t.word_wrap=True; t.vertical_anchor=M.MIDDLE
+    t.margin_left=t.margin_right=t.margin_top=t.margin_bottom=0
+    for i,runs in enumerate(lines):
+        p=t.paragraphs[0] if i==0 else t.add_paragraph(); p.alignment=al; p.line_spacing=sp
+        for tx,px,co in (runs if isinstance(runs,list) else [runs]):
+            r=p.add_run(); r.text=tx; r.font.size=Pt(px*.72); r.font.color.rgb=co; r.font.bold=True; r.font.name='Meiryo'
+            r._r.rPr.append(r._r.rPr.makeelement(qn('a:ea'),{'typeface':'Meiryo'}))
+box(376,12,580,72)
+text(40,8,1253,80,[[('メニュー一覧',48,LG),('　　海音　髙橋 由香',26,W)]],A.CENTER)
+def one(x,y,name,subs,price,note):
+    box(x,y,620,192); text(x+22,y+8,580,48,[(name,33,LG)])
+    text(x+22,y+58,330,74,[(q,25,W) for q in subs],sp=1.05)
+    text(x+300,y+58,298,74,[(price,48,LG)],A.RIGHT)
+    text(x+22,y+140,580,42,[(note,25,W)])
+def many(x,y,name,rows,note=None):
+    box(x,y,620,192); text(x+22,y+8,580,48,[(name,33,LG)])
+    for i,(a,b,c) in enumerate(rows):
+        yy=y+56+i*43
+        text(x+22,yy,250,43,[(a,28,W)]); text(x+280,yy,90,43,[(b,25,W)]); text(x+370,yy,228,43,[(c,38,LG)],A.RIGHT)
+    if note: text(x+22,y+144,580,40,[(note,25,W)])
+L,R=36,677; Y=[104,304,504]
+one(L,Y[0],'頭の整理壁打ち',['頭の中を整理したい方','60分'],'10,000円','エネルギーの中で整理。いつもと違う感覚に')
+many(L,Y[1],'自己性質分析＋強み画像つき',[('自分を知る','60分','18,000円'),('強みを活かす','60分','40,000円'),('人との関係性まで','120分','75,000円')])
+one(L,Y[2],'5次元ワーク',['行き先を決めたい方','全3回（税別）'],'50,000円','未来の自分を先に体験し、行き先を描き直す')
+one(R,Y[0],'希望を叶えるあとおし',['経営者・個人事業主の方','90分＋30分（税別）'],'60,000円','決まっている希望に、力を足して叶えにいく')
+one(R,Y[1],'人生を動かす月次セッション',['月1回・60分（税別）','はじめに15,000円'],'月30,000円','月に1回、立ち止まって自分を整える時間')
+many(R,Y[2],'リナシータ 心体調律講座（税別）',[('初級','3か月','350,000円'),('中級','6か月','750,000円')],'エネルギーを、初級は自分に、中級は人に使える')
+text(40,702,1253,42,[('迷ったら、お気軽にご相談ください',27,LG)],A.CENTER)
+pr.save(os.path.join(H,'メニュー一覧_横向き_20261230.pptx'))
