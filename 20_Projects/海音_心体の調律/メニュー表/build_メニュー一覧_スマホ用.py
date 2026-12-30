@@ -26,7 +26,7 @@ def text(x,y,w,h,lines,al=A.LEFT,sp=1.0):
         r=p.add_run(); r.text=tx; r.font.size=Pt(px*.72); r.font.color.rgb=co; r.font.bold=True; r.font.name='Meiryo'
         r._r.rPr.append(r._r.rPr.makeelement(qn('a:ea'),{'typeface':'Meiryo'}))
 text(40,30,1000,110,[('メニュー一覧',84,LG)],A.CENTER)
-text(40,142,1000,60,[('海音　髙橋 由香',44,W)],A.CENTER)
+text(40,142,1000,60,[('海音～心体の調律～　髙橋 由香',44,W)],A.CENTER)
 y=240
 def one(name,subs,price,note=None):
     global y

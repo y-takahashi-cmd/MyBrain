@@ -23,8 +23,8 @@ def text(x,y,w,h,lines,al=A.LEFT,sp=1.0):
         for tx,px,co in (runs if isinstance(runs,list) else [runs]):
             r=p.add_run(); r.text=tx; r.font.size=Pt(px*.72); r.font.color.rgb=co; r.font.bold=True; r.font.name='Meiryo'
             r._r.rPr.append(r._r.rPr.makeelement(qn('a:ea'),{'typeface':'Meiryo'}))
-box(376,12,580,72)
-text(40,8,1253,80,[[('メニュー一覧',48,LG),('　　海音　髙橋 由香',26,W)]],A.CENTER)
+box(236,12,861,72)
+text(40,8,1253,80,[[('メニュー一覧',48,LG),('　海音～心体の調律～　髙橋 由香',26,W)]],A.CENTER)
 def one(x,y,name,subs,price,note):
     box(x,y,620,192); text(x+22,y+8,580,48,[(name,33,LG)])
     text(x+22,y+58,330,74,[(q,25,W) for q in subs],sp=1.05)
