@@ -39,11 +39,18 @@ if __name__ == "__main__":
     _text(f, x, 0.25, 1.55, 0.3, "性格", size=5, color=GRAY, align=PP_ALIGN.CENTER)
     _text(f, x, 0.5, 1.55, 0.55, "王", size=15, bold=True, color=dark, align=PP_ALIGN.CENTER)
     _text(f, x, 1.02, 1.55, 0.25, "生粋のリーダー", size=4.5, color=GRAY, align=PP_ALIGN.CENTER)
+    tops = {"上の帯の色": 0.75, "メーター＝": 1.73, "真ん中が": 2.22, "動き出し方の横": 2.71}
+    for sh in b.shapes:
+        for k, v in tops.items():
+            if sh.has_text_frame and sh.text_frame.text.startswith(k):
+                sh.top = Cm(v)
+    _text(b, 0.35, 1.24, 8.4, 0.4, "パワーカラーを持つことで、運気が上がります", size=6.5, bold=True, color=NAVY)
     _box(b, 0.35, 3.2, 8.4, 0.85, fill=band, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
     _text(b, 0.55, 3.23, 1.0, 0.79, "王", size=17, bold=True, color=ink, align=PP_ALIGN.CENTER)
     _text(b, 1.75, 3.23, 6.9, 0.79, "とても珍しい性質。思い描いた「自分の国」を形にできる人。\n先頭に立つことも、支えることもできます。", size=6.5, bold=True, color=ink)
     prs.save(OUT)
     print(OUT)
+
 
 
 
